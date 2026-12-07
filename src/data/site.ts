@@ -85,21 +85,26 @@ export const team: TeamMember[] = [
 
 /**
  * Comportamiento de los botones generales de WhatsApp
- * (botón flotante, header, servicios y preguntas frecuentes).
+ * (header, hero, botón flotante, "Preguntar por otro trámite" y
+ * "Hacer una pregunta").
  *
- * - 'chooser': abre un selector para que la persona elija con qué
- *   abogada hablar. Es la opción inicial porque no se ha definido
- *   un contacto principal.
- * - 'direct': enlaza directamente con `primaryContactId`.
+ * - 'section': llevan a la sección del equipo (`sectionHref`), donde cada
+ *   abogada tiene su botón. Es la opción elegida: no se abre una ventana
+ *   para preguntar con quién hablar.
+ * - 'chooser': abren un selector para que la persona elija con qué abogada
+ *   hablar, con un mensaje prellenado según el botón.
+ * - 'direct': enlazan directamente con `primaryContactId`.
  *
  * Los botones individuales de cada abogada siempre enlazan a su número.
  */
 export const whatsappConfig: {
-  routing: 'chooser' | 'direct';
+  routing: 'section' | 'chooser' | 'direct';
+  sectionHref: string;
   primaryContactId: ContactId;
   defaultMessage: string;
 } = {
-  routing: 'chooser',
+  routing: 'section',
+  sectionHref: '#equipo',
   primaryContactId: 'berenice',
   defaultMessage: 'Hola, quiero información sobre sus servicios.',
 };
@@ -157,6 +162,5 @@ export const primaryContact = getContact(whatsappConfig.primaryContactId);
 
 export const whatsappMessages = {
   general: whatsappConfig.defaultMessage,
-  service: (service: string) => `Hola, quiero información sobre: ${service}.`,
   other: 'Hola, quiero preguntar por un trámite que no aparece en su lista.',
 };

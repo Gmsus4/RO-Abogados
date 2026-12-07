@@ -1,8 +1,25 @@
 ---
+import { Picture } from 'astro:assets';
+import backgroundImage from '../assets/images/biblioteca-libros.jpg';
+
 const values = ['Claridad', 'Cercanía', 'Compromiso'];
 ---
 
 <section aria-labelledby="valores-title" class="section relative overflow-hidden bg-navy-950 text-white">
+  <!-- Fotografía de fondo (decorativa) con velo azul marino para mantener el contraste del texto -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <Picture
+      src={backgroundImage}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1920, 2400]}
+      sizes="100vw"
+      alt=""
+      loading="lazy"
+      class="parallax-bg absolute inset-0 size-full object-cover grayscale-[35%]"
+    />
+    <div class="absolute inset-0 bg-linear-to-r from-navy-950/95 via-navy-950/88 to-navy-950/80"></div>
+  </div>
+
   <!-- Detalle gráfico discreto -->
   <div
     class="pointer-events-none absolute -top-40 -right-40 size-[32rem] rounded-full border border-white/5"
@@ -16,9 +33,9 @@ const values = ['Claridad', 'Cercanía', 'Compromiso'];
   </div>
 
   <div class="container-site relative">
-    <h2 id="valores-title" class="eyebrow eyebrow-light font-sans">Nuestro compromiso</h2>
+    <h2 id="valores-title" class="eyebrow eyebrow-light font-sans" data-reveal>Nuestro compromiso</h2>
 
-    <figure class="mt-10 max-w-[62rem]" data-reveal>
+    <figure class="mt-6 max-w-[62rem] md:mt-10" data-reveal>
       <blockquote>
         <p class="font-display text-quote font-semibold text-white">
           <span class="text-brass-300" aria-hidden="true">“</span>No solo llevamos tu caso: te acompañamos en
@@ -27,15 +44,16 @@ const values = ['Claridad', 'Cercanía', 'Compromiso'];
       </blockquote>
     </figure>
 
-    <div class="mt-16 grid gap-10 lg:mt-24 lg:grid-cols-12 lg:items-end lg:gap-x-12">
+    <div class="mt-8 grid gap-6 md:mt-16 md:gap-10 lg:mt-24 lg:grid-cols-12 lg:items-end lg:gap-x-12">
+      <!-- En celular, número y valor van en una sola línea. -->
       <ul class="grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-3 lg:col-span-8" data-reveal>
         {
           values.map((value, index) => (
-            <li class="bg-navy-950 p-6 sm:p-7">
+            <li class="flex items-baseline gap-5 bg-navy-950 px-6 py-5 sm:block sm:p-7">
               <span class="block font-display text-xs font-semibold tracking-[0.16em] text-brass-300">
                 {String(index + 1).padStart(2, '0')}
               </span>
-              <span class="mt-6 block font-display text-2xl font-bold tracking-tight sm:text-[1.65rem]">
+              <span class="block font-display text-2xl font-bold tracking-tight sm:mt-6 sm:text-[1.65rem]">
                 {value}
               </span>
             </li>

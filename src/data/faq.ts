@@ -1,15 +1,15 @@
 /**
  * Preguntas frecuentes.
  *
- * Las respuestas se limitan a información confirmada. No agregues costos,
- * tiempos, requisitos ni criterios de autoridades sin validarlos con el
- * despacho. Las respuestas que mencionan contactos o dirección se arman a
- * partir de `site.ts` para no duplicar datos.
+ * Preguntas generales sobre cómo trabaja el despacho, válidas para
+ * cualquier trámite. Solo incluye dudas que no se resuelven ya en otra
+ * sección de la página (servicios, equipo, contacto o ubicación).
  *
- * Solo incluye dudas que no se resuelven ya en otra sección de la página.
+ * Las respuestas se apoyan en lo confirmado del despacho: su misión
+ * ("claridad en costos y tiempos", "confidencial") y sus valores.
+ * No agregues costos, tiempos, requisitos ni criterios de autoridades sin
+ * validarlos con el despacho.
  */
-
-import { shortAddress, team } from './site';
 
 export interface FaqItem {
   id: string;
@@ -18,40 +18,43 @@ export interface FaqItem {
   answer: string[];
 }
 
-const teamNames = team.map((member) => `la ${member.name}`).join(' o con ');
-
 export const faqItems: FaqItem[] = [
   {
-    id: 'tipos-de-tramite',
-    question: '¿Qué tipo de trámites puedo consultar con el despacho?',
+    id: 'costo',
+    question: '¿Cuánto cuesta un trámite?',
     answer: [
-      // Si cambian las categorías en services.ts, actualiza también esta frase.
-      'Trabajamos en cuatro áreas: pasaporte y documentos; visas y trámites consulares; trámites notariales, y trámites administrativos y catastrales.',
-      'Si tu trámite no aparece en la lista de servicios, pregúntanos: tenemos un amplio catálogo.',
+      'Depende de cada trámite. Escríbenos qué necesitas y te informamos el costo de tu caso: la claridad en costos es parte de nuestra misión.',
+      'Algunos trámites también incluyen pagos oficiales ante la autoridad, como derechos o cuotas; pregúntanos cuáles aplican en tu caso.',
     ],
   },
   {
-    id: 'contacto',
-    question: '¿Cómo puedo contactar al despacho?',
+    id: 'tiempos',
+    question: '¿Cuánto tarda un trámite?',
     answer: [
-      `Por WhatsApp, con ${teamNames}; sus números están en la sección de contacto.`,
-      'También puedes agendar una cita desde nuestra agenda en línea.',
+      'Depende del trámite y, en buena parte, de la autoridad que lo resuelve: la disponibilidad de citas y los plazos de respuesta no dependen del despacho.',
+      'Cuando nos consultes, te explicamos los tiempos que puedes esperar en tu caso.',
     ],
   },
   {
-    id: 'ubicacion',
-    question: '¿Dónde se encuentra el despacho?',
+    id: 'documentos',
+    question: '¿Qué documentos necesito?',
     answer: [
-      `El despacho se encuentra en ${shortAddress}.`,
-      'En la sección de contacto puedes abrir la ubicación en Google Maps. Si tienes dudas sobre cómo llegar, escríbenos por WhatsApp.',
+      'Depende de cada trámite y de tu situación. Para empezar, basta con que nos digas qué trámite necesitas; te indicamos qué documentos reunir.',
     ],
   },
   {
-    id: 'informacion-previa',
-    question: '¿Qué información debo tener a la mano antes de realizar una consulta?',
+    id: 'garantia',
+    question: '¿Pueden garantizar el resultado de mi trámite?',
     answer: [
-      'Para comenzar, basta con que nos digas qué trámite necesitas y nos cuentes brevemente tu situación.',
-      'Los documentos y requisitos dependen de cada trámite, por lo que deben consultarse directamente con el despacho.',
+      'No. La decisión final corresponde a la autoridad o al consulado que resuelve el trámite, y ningún despacho puede garantizarla.',
+      'Lo que sí hacemos es asesorarte y acompañarte en cada paso del proceso.',
+    ],
+  },
+  {
+    id: 'confidencialidad',
+    question: '¿La información que comparto es confidencial?',
+    answer: [
+      'Sí. La confidencialidad es parte de nuestra misión: lo que nos cuentes sobre tu caso y los documentos que nos compartas se tratan con reserva.',
     ],
   },
 ];

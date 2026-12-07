@@ -40,6 +40,10 @@
   --text-display: clamp(2.65rem, 1.5rem + 4.9vw, 5.75rem);
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.04em;
+  /* Titular del hero en escritorio: cabe en 7 de 12 columnas junto a la foto. */
+  --text-hero: clamp(3.25rem, 5vw, 4.25rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.04em;
   --text-h2: clamp(2rem, 1.45rem + 2.3vw, 3.35rem);
   --text-h2--line-height: 1.06;
   --text-h2--letter-spacing: -0.032em;
@@ -63,8 +67,6 @@
   --gutter: clamp(1.25rem, 0.75rem + 2.2vw, 2.75rem);
   --container-max: 78rem;
   --header-h: 4.5rem;
-  /* Distancia del borde del contenedor al borde de la ventana (para imágenes a sangre). */
-  --bleed: max(var(--gutter), calc((100vw - var(--container-max)) / 2));
 }
 
 /* ==========================================================================
@@ -129,13 +131,24 @@
     margin-inline: auto;
   }
 
+  /* En celular (< 768px) el relleno es fijo y más corto; desde tableta, fluido. */
   .section {
-    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+    padding-block: 2.75rem;
   }
 
   /* Para secciones de poco contenido (p. ej. la misión). */
   .section-compact {
-    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    padding-block: 2.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .section {
+      padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+    }
+
+    .section-compact {
+      padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    }
   }
 
   /* Etiqueta superior de sección */
@@ -314,6 +327,26 @@
 }
 
 /* ==========================================================================
+   Acceso fijo a WhatsApp (botón del navbar y botón flotante en celular)
+   Se oculta mientras los botones del hero están a la vista, para no
+   repetirlo; aparece al bajar. El script del hero marca [data-out-of-view].
+   "Agendar cita" del navbar no usa esto: se ve siempre.
+   Sin JavaScript (o sin soporte de :has) se ven siempre.
+   ========================================================================== */
+.js:has([data-hero-cta]:not([data-out-of-view])) .persistent-cta {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .persistent-cta {
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+}
+
+/* ==========================================================================
    Preguntas frecuentes (acordeón)
    ========================================================================== */
 .faq-panel {
@@ -349,6 +382,43 @@
 }
 
 /* ==========================================================================
+   Navegación: subrayado de la sección activa
+   El script de Header.astro marca el enlace con aria-current="location".
+   Filete de latón, como el de .eyebrow: entra de izquierda a derecha y sale
+   hacia la derecha. Sin JavaScript no se marca ninguno.
+   ========================================================================== */
+.nav-link[aria-current="location"] {
+  color: var(--color-navy-950);
+}
+
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.375rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--color-brass-500);
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+.nav-link[aria-current="location"] .nav-underline::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-underline::after {
+    transition: transform 0.35s var(--ease-soft);
+  }
+}
+
+/* ==========================================================================
    Menú móvil
    ========================================================================== */
 .no-js .menu-toggle {
@@ -369,21 +439,132 @@
 }
 
 /* ==========================================================================
-   Apariciones al hacer scroll (solo con JS y sin movimiento reducido)
+   Movimiento
+   Todo es sutil: desplazamientos cortos, fundidos lentos y una sola curva
+   (--ease-soft). Con "reducir movimiento" no se anima nada y todo se ve.
+   Se usan animaciones con relleno `backwards` (no transiciones), para no
+   pisar las transiciones propias de cada elemento (sombras, hover) y para
+   que, al terminar, cada elemento vuelva exactamente a su estilo normal.
    ========================================================================== */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
+@keyframes rise-in {
+  from {
     opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.8s ease,
-      transform 0.8s var(--ease-soft);
-    transition-delay: var(--reveal-delay, 0ms);
+    transform: translateY(14px);
+  }
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes frame-in {
+  from {
+    transform: translate(1rem, 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Entrada del hero (al cargar; no depende de JS) ---------- */
+  .hero-in {
+    animation: rise-in 0.9s var(--ease-soft) var(--hero-delay, 0ms) backwards;
+  }
+
+  .hero-photo {
+    animation: photo-in 1.4s var(--ease-soft) 0.1s backwards;
+  }
+
+  .hero-rule {
+    transform-origin: left;
+    animation: rule-draw 1s var(--ease-soft) var(--hero-delay, 0ms) backwards;
+  }
+
+  /* ---------- Apariciones al hacer scroll (solo con JS) ----------
+     BaseLayout marca .is-visible al entrar en pantalla y escalona los
+     elementos que entran juntos con --reveal-delay. */
+  .js [data-reveal]:not(.is-visible) {
+    opacity: 0;
   }
 
   .js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
+    animation: rise-in 0.9s var(--ease-soft) var(--reveal-delay, 0ms) backwards;
+  }
+
+  /* El filete de la etiqueta de sección se dibuja tras el fundido. */
+  .js [data-reveal].is-visible .eyebrow::before,
+  .js .eyebrow[data-reveal].is-visible::before {
+    transform-origin: left;
+    animation: rule-draw 0.9s var(--ease-soft) calc(var(--reveal-delay, 0ms) + 0.25s) backwards;
+  }
+
+  /* Marco de latón de la foto de Nosotros: sale desde detrás de la foto. */
+  .js [data-reveal].is-visible .reveal-frame {
+    animation: frame-in 1.2s var(--ease-soft) calc(var(--reveal-delay, 0ms) + 0.3s) backwards;
+  }
+
+  /* ---------- Micro-interacciones ---------- */
+  .btn-arrow,
+  .btn-arrow-diagonal {
+    transition: transform 0.3s var(--ease-soft);
+  }
+
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  .btn:hover .btn-arrow-diagonal {
+    transform: translate(2px, -2px);
+  }
+
+  /* Acercamiento muy lento de la foto al pasar sobre su tarjeta. */
+  .card-photo {
+    transition: transform 1.2s var(--ease-soft);
+  }
+
+  .group\/card:hover .card-photo {
+    transform: scale(1.03);
+  }
+
+  /* La respuesta de cada pregunta aparece con un fundido al abrirse. */
+  .faq-panel > div > div {
+    transition: opacity 0.35s ease;
+  }
+
+  .js .faq-item:not(.is-open) .faq-panel > div > div {
+    opacity: 0;
+  }
+}
+
+/* Fondo de Valores: deriva muy leve al hacer scroll (solo donde el navegador
+   admite animaciones ligadas al scroll; en el resto queda fija). La foto es
+   un 16 % más alta que la sección para que el desplazamiento no deje huecos. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-bg {
+      top: -8%;
+      height: 116%;
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes parallax-drift {
+  from {
+    transform: translateY(-6%);
+  }
+
+  to {
+    transform: translateY(6%);
   }
 }
 

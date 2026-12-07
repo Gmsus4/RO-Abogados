@@ -88,13 +88,16 @@ const isChooser = whatsappConfig.routing === 'chooser';
   )
 }
 
-<!-- Botón flotante: solo en celular. Desde tableta, el acceso fijo es el botón del encabezado. -->
-<WhatsAppTrigger
-  class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 inline-flex size-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-lift ring-1 ring-white/15 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-700 sm:hidden"
-  aria-label="Contactar por WhatsApp"
->
-  <WhatsAppIcon size={24} />
-</WhatsAppTrigger>
+<!-- Botón flotante: solo en celular. Desde tableta, el acceso fijo es el botón del encabezado.
+     Oculto mientras se ven los botones del hero (.persistent-cta en global.css). -->
+<div class="persistent-cta fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 sm:hidden">
+  <WhatsAppTrigger
+    class="inline-flex size-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-lift ring-1 ring-white/15 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-700"
+    aria-label="Contactar por WhatsApp"
+  >
+    <WhatsAppIcon size={24} />
+  </WhatsAppTrigger>
+</div>
 
 <script>
   const chooser = document.getElementById('wa-chooser');
@@ -121,10 +124,10 @@ const isChooser = whatsappConfig.routing === 'chooser';
         topicLabel.textContent = topic ?? '';
       }
 
-      // Navegadores sin popover: llevar a la sección de contacto.
+      // Navegadores sin popover: llevar a la sección del equipo.
       if (!supportsPopover) {
         event.preventDefault();
-        document.getElementById('contacto')?.scrollIntoView();
+        document.getElementById('equipo')?.scrollIntoView();
       }
     });
 

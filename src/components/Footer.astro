@@ -1,23 +1,15 @@
 ---
-import CalendarDays from '@lucide/astro/icons/calendar-days';
 import Brand from './Brand.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
-import {
-  appointment,
-  footerNavigation,
-  mapsLinkUrl,
-  shortAddress,
-  site,
-  team,
-  whatsappUrl,
-} from '../data/site';
+import { footerNavigation, site, team, whatsappUrl } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-navy-950 pt-16 pb-28 text-navy-200 sm:pb-24 lg:pt-20">
+<!-- pb-24 deja libre el botón flotante de WhatsApp en celular. -->
+<footer class="bg-navy-950 pt-12 pb-24 text-navy-200 md:pt-16 lg:pt-20">
   <div class="container-site">
-    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
+    <div class="grid gap-10 md:grid-cols-2 md:gap-12 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <Brand tone="light" />
         <p class="mt-6 max-w-xs text-sm leading-relaxed text-navy-300">
@@ -62,35 +54,12 @@ const year = new Date().getFullYear();
               </li>
             ))
           }
-          <li>
-            <a
-              href={appointment.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2.5 transition-colors hover:text-white"
-            >
-              <CalendarDays size={16} class="text-brass-300" />
-              <span>{appointment.label} en línea</span>
-              <span class="sr-only">(abre una pestaña nueva)</span>
-            </a>
-          </li>
         </ul>
-        <p class="mt-6 text-sm leading-relaxed">
-          <a
-            href={mapsLinkUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition-colors hover:text-white"
-          >
-            {shortAddress}
-            <span class="sr-only">(abre Google Maps en una pestaña nueva)</span>
-          </a>
-        </p>
       </div>
     </div>
 
     <div
-      class="mt-14 flex flex-col gap-2 border-t border-white/10 pt-8 text-xs text-navy-300 sm:flex-row sm:items-center sm:justify-between"
+      class="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-navy-300 sm:flex-row sm:items-center sm:justify-between md:mt-14 md:pt-8"
     >
       <p>
         © <span data-current-year>{year}</span>{` ${site.name}. Todos los derechos reservados.`}

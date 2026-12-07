@@ -13,7 +13,7 @@ interface Props {
   class?: string;
 }
 
-const { tone = 'dark', href = '#inicio', class: className } = Astro.props;
+const { tone = 'dark', href = '/', class: className } = Astro.props;
 const [first, second] = site.brand.primary.split('/').map((part) => part.trim());
 ---
 

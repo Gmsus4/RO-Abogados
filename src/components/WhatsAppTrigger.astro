@@ -3,8 +3,11 @@
  * Botón general de WhatsApp.
  *
  * Según `whatsappConfig.routing` (src/data/site.ts):
+ * - 'section': lleva a la sección del equipo, donde se elige abogada.
  * - 'chooser': abre el selector para elegir abogada, con el mensaje indicado.
  * - 'direct': enlaza directamente con el contacto principal.
+ *
+ * `message` y `topic` solo se usan con 'chooser' y 'direct'.
  */
 import type { HTMLAttributes } from 'astro/types';
 import { primaryContact, whatsappConfig, whatsappUrl } from '../data/site';
@@ -18,11 +21,15 @@ interface Props {
 }
 
 const { message = whatsappConfig.defaultMessage, topic, class: className, ...rest } = Astro.props;
-const isChooser = whatsappConfig.routing === 'chooser';
+const { routing } = whatsappConfig;
 ---
 
 {
-  isChooser ? (
+  routing === 'section' ? (
+    <a href={whatsappConfig.sectionHref} class={className} {...rest}>
+      <slot />
+    </a>
+  ) : routing === 'chooser' ? (
     <button
       type="button"
       class={className}

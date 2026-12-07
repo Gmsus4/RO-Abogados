@@ -23,9 +23,10 @@ import { appointment, navigation, team, whatsappUrl } from '../data/site';
             <li>
               <a
                 href={item.href}
-                class="rounded-md px-3 py-2 text-[0.9375rem] xl:px-3.5 font-medium text-ink-soft transition-colors hover:text-navy-950"
+                data-nav-link
+                class="nav-link rounded-md px-3 py-2 text-[0.9375rem] xl:px-3.5 font-medium text-ink-soft transition-colors hover:text-navy-950"
               >
-                {item.label}
+                <span class="nav-underline">{item.label}</span>
               </a>
             </li>
           ))
@@ -34,7 +35,19 @@ import { appointment, navigation, team, whatsappUrl } from '../data/site';
     </nav>
 
     <div class="flex items-center gap-2">
-      <!-- En celular, la agenda vive en el menú móvil. -->
+      <!-- WhatsApp va a la izquierda de la agenda: oculto mientras se ven los botones
+           del hero (.persistent-cta en global.css), con su espacio reservado para que
+           la agenda quede siempre en el extremo derecho y nada se mueva al aparecer.
+           En celular, el acceso fijo a WhatsApp es el botón flotante (WhatsAppChooser).
+           "Contactar por" se oculta donde no cabe junto a los enlaces o a la agenda. -->
+      <div class="persistent-cta hidden sm:block">
+        <WhatsAppTrigger class="btn btn-primary btn-sm whitespace-nowrap">
+          <WhatsAppIcon size={18} />
+          <span><span class="hidden md:inline lg:hidden xl:inline">Contactar por </span>WhatsApp</span>
+        </WhatsAppTrigger>
+      </div>
+
+      <!-- Siempre visible. En celular, la agenda vive en el menú móvil. -->
       <a
         href={appointment.url}
         target="_blank"
@@ -45,13 +58,6 @@ import { appointment, navigation, team, whatsappUrl } from '../data/site';
         <span>{appointment.label}</span>
         <span class="sr-only">(abre la agenda en una pestaña nueva)</span>
       </a>
-
-      <!-- En celular, el acceso fijo a WhatsApp es el botón flotante (WhatsAppChooser).
-           "Contactar por" se oculta donde no cabe junto a los enlaces o a la agenda. -->
-      <WhatsAppTrigger class="btn btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex">
-        <WhatsAppIcon size={18} />
-        <span><span class="hidden md:inline lg:hidden xl:inline">Contactar por </span>WhatsApp</span>
-      </WhatsAppTrigger>
 
       <button
         type="button"
@@ -79,9 +85,10 @@ import { appointment, navigation, team, whatsappUrl } from '../data/site';
             <li>
               <a
                 href={item.href}
-                class="flex items-center justify-between py-4 font-display text-lg font-semibold text-navy-950"
+                data-nav-link
+                class="nav-link flex items-center justify-between py-4 font-display text-lg font-semibold text-navy-950"
               >
-                {item.label}
+                <span class="nav-underline">{item.label}</span>
                 <ArrowRight size={18} class="text-brass-500" />
               </a>
             </li>
@@ -165,5 +172,87 @@ import { appointment, navigation, team, whatsappUrl } from '../data/site';
     const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Sección activa: marca con aria-current el enlace (navbar y menú móvil) de la
+  // sección que cruza una línea a un tercio de la pantalla bajo el header. El
+  // subrayado se dibuja en global.css. Las secciones sin enlace (valores,
+  // preguntas frecuentes) no marcan ninguno.
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'));
+
+  if (navLinks.length && sections.length) {
+    let current: string | null = null;
+    let target: string | null = null;
+    let releaseTimer = 0;
+    let frame = 0;
+
+    const setActive = (id: string | null) => {
+      if (id === current) return;
+      current = id;
+      navLinks.forEach((link) => {
+        if (id && link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    const update = () => {
+      frame = 0;
+      const { scrollY, innerHeight } = window;
+      const last = sections[sections.length - 1];
+      let active: HTMLElement | undefined;
+
+      // Al llegar al final, la última sección aunque no alcance la línea.
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+        active = last;
+      } else {
+        const headerHeight = header?.offsetHeight ?? 0;
+        const line = headerHeight + (innerHeight - headerHeight) / 3;
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= line) active = section;
+          else break;
+        }
+      }
+
+      const id = active?.id || null;
+      if (target) {
+        if (id !== target) return;
+        target = null;
+      }
+      setActive(id);
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    // Al elegir un enlace se marca de inmediato y se mantiene durante el
+    // desplazamiento suave, sin recorrer las secciones intermedias. Se suelta al
+    // llegar, al terminar el desplazamiento o si la persona toma el control.
+    const release = () => {
+      if (!target) return;
+      target = null;
+      window.clearTimeout(releaseTimer);
+      schedule();
+    };
+
+    navLinks.forEach((link) =>
+      link.addEventListener('click', () => {
+        target = link.hash.slice(1);
+        setActive(target);
+        window.clearTimeout(releaseTimer);
+        releaseTimer = window.setTimeout(release, 2000);
+        schedule();
+      }),
+    );
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scrollend', release);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    for (const type of ['wheel', 'touchstart', 'keydown'] as const) {
+      window.addEventListener(type, release, { passive: true });
+    }
   }
 </script>
