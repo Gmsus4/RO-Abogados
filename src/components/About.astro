@@ -1,0 +1,43 @@
+---
+import { Picture } from 'astro:assets';
+import aboutImage from '../assets/images/consulta-profesional.jpg';
+---
+
+<section id="nosotros" aria-labelledby="nosotros-title" class="section-compact bg-surface">
+  <div class="container-site grid gap-14 lg:grid-cols-12 lg:gap-x-12">
+    <!-- Imagen con marco desplazado -->
+    <div class="relative order-2 lg:order-1 lg:col-span-5 lg:self-center" data-reveal>
+      <div
+        class="absolute -top-4 -left-4 hidden h-full w-full rounded-2xl border border-brass-400/60 sm:block"
+        aria-hidden="true"
+      >
+      </div>
+      <Picture
+        src={aboutImage}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1200]}
+        sizes="(min-width: 1024px) 40vw, 100vw"
+        alt="Una persona con traje revisa un documento junto a otra persona en una mesa de trabajo."
+        loading="lazy"
+        class="relative aspect-[4/3] w-full rounded-2xl object-cover object-[35%_center]"
+      />
+    </div>
+
+    <div class="order-1 lg:order-2 lg:col-span-7 lg:pl-6">
+      <p class="eyebrow">Nosotros</p>
+      <h2 id="nosotros-title" class="mt-5 text-h2 font-bold text-navy-950">
+        Nuestra misión
+      </h2>
+
+      <figure class="mt-10 border-l-2 border-brass-500 pl-6 sm:pl-8" data-reveal>
+        <blockquote>
+          <p class="font-display text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-[1.45] font-medium tracking-tight text-navy-900">
+            Brindar asesoría y gestión legal eficiente, transparente y confidencial, garantizando que cada
+            trámite se realice con precisión, claridad en costos y tiempos, y total compromiso con nuestros
+            clientes.
+          </p>
+        </blockquote>
+      </figure>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,120 @@
+---
+import MapPin from '@lucide/astro/icons/map-pin';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import {
+  appointment,
+  fullAddress,
+  mapsEmbedUrl,
+  mapsLinkUrl,
+  site,
+  team,
+  whatsappUrl,
+} from '../data/site';
+---
+
+<section id="contacto" aria-labelledby="contacto-title" class="section bg-surface">
+  <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-x-12">
+    <div class="lg:col-span-5">
+      <p class="eyebrow">Contacto</p>
+      <h2 id="contacto-title" class="mt-5 text-h2 font-bold text-navy-950">Escríbenos por WhatsApp</h2>
+      <p class="mt-6 text-lead text-ink-soft">
+        Elige con quién quieres hablar y cuéntanos qué trámite necesitas.
+      </p>
+
+      <!-- Contactos (en móvil aparecen antes que el mapa) -->
+      <ul class="mt-10 grid gap-4">
+        {
+          team.map((member) => (
+            <li class="flex flex-col gap-4 rounded-2xl bg-white p-6 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-4">
+                <span
+                  class="grid size-12 flex-none place-items-center rounded-full bg-navy-900 font-display text-sm font-bold tracking-wider text-brass-300"
+                  aria-hidden="true"
+                >
+                  {member.initials}
+                </span>
+                <div>
+                  <p class="font-display font-semibold text-navy-950">{member.name}</p>
+                  <p class="text-sm text-ink-soft tabular-nums">{member.phoneDisplay}</p>
+                </div>
+              </div>
+              <a
+                href={whatsappUrl(member.whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-sm"
+              >
+                <WhatsAppIcon size={16} />
+                <span>Escribir por WhatsApp</span>
+                <span class="sr-only">a {member.name} (abre una pestaña nueva)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Agenda de citas en línea -->
+      <div
+        class="mt-4 flex flex-col gap-4 rounded-2xl bg-navy-900 p-6 text-white sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex items-center gap-4">
+          <span class="grid size-12 flex-none place-items-center rounded-full bg-white/10 text-brass-300">
+            <CalendarDays size={20} stroke-width={1.75} />
+          </span>
+          <div>
+            <p class="font-display font-semibold">¿Prefieres agendar una cita?</p>
+            <p class="text-sm text-navy-200">Elige día y horario en nuestra agenda en línea.</p>
+          </div>
+        </div>
+        <a
+          href={appointment.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-light btn-sm flex-none whitespace-nowrap"
+        >
+          <span>{appointment.label}</span>
+          <ArrowUpRight size={16} />
+          <span class="sr-only">(abre la agenda en una pestaña nueva)</span>
+        </a>
+      </div>
+
+      <address class="mt-10 flex gap-4 not-italic">
+        <span class="grid size-12 flex-none place-items-center rounded-full bg-white text-navy-800 ring-1 ring-line">
+          <MapPin size={20} stroke-width={1.75} />
+        </span>
+        <span>
+          <span class="block text-xs font-semibold tracking-[0.2em] text-ink-soft uppercase">Dirección</span>
+          <span class="mt-1.5 block font-medium text-navy-950">{site.address.street}</span>
+          <span class="block text-ink-soft">
+            {site.address.locality}, {site.address.region}, {site.address.country}
+          </span>
+          <a
+            href={mapsLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-underline mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 hover:text-navy-950"
+          >
+            Abrir en Google Maps
+            <ArrowUpRight size={16} />
+            <span class="sr-only">(abre una pestaña nueva)</span>
+          </a>
+        </span>
+      </address>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="relative h-full min-h-[22rem] overflow-hidden rounded-2xl bg-navy-100 ring-1 ring-line sm:min-h-[26rem]">
+        <iframe
+          src={mapsEmbedUrl}
+          title={`Mapa de ubicación: ${fullAddress}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="absolute inset-0 h-full w-full border-0"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# PENDIENTE: cuando exista el dominio definitivo y se active @astrojs/sitemap, añade:
+# Sitemap: https://DOMINIO/sitemap-index.xml

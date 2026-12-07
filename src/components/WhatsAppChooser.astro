@@ -1,0 +1,137 @@
+---
+/**
+ * Selector de WhatsApp + botón flotante.
+ *
+ * El selector es un popover nativo: funciona sin JavaScript (con el mensaje
+ * general). Con JavaScript, cada botón que lo abre ajusta el mensaje
+ * prellenado según el servicio o la categoría elegida.
+ */
+import X from '@lucide/astro/icons/x';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import WhatsAppTrigger from './WhatsAppTrigger.astro';
+import { team, whatsappConfig, whatsappUrl } from '../data/site';
+
+const isChooser = whatsappConfig.routing === 'chooser';
+---
+
+{
+  isChooser && (
+    <div
+      id="wa-chooser"
+      popover
+      class="wa-chooser"
+      role="dialog"
+      aria-labelledby="wa-chooser-title"
+      aria-describedby="wa-chooser-desc"
+    >
+      <div class="rounded-t-2xl bg-white px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lift sm:rounded-2xl sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="eyebrow">WhatsApp</p>
+            <p id="wa-chooser-title" class="mt-3 font-display text-xl font-bold tracking-tight text-navy-950">
+              ¿Con quién quieres hablar?
+            </p>
+          </div>
+          <button
+            type="button"
+            popovertarget="wa-chooser"
+            popovertargetaction="hide"
+            class="-mt-1 -mr-2 grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:bg-surface hover:text-navy-950"
+            aria-label="Cerrar selector"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <p id="wa-chooser-desc" class="mt-2 text-sm leading-relaxed text-ink-soft">
+          <span data-wa-topic-wrap hidden>
+            Consulta sobre: <strong class="font-semibold text-ink" data-wa-topic-label></strong>.{' '}
+          </span>
+          Elige a la abogada y se abrirá WhatsApp con un mensaje listo para enviar.
+        </p>
+
+        <ul class="mt-5 grid gap-3">
+          {team.map((member) => (
+            <li>
+              <a
+                href={whatsappUrl(member.whatsapp)}
+                data-wa-number={member.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-center gap-4 rounded-xl border border-line p-4 transition-colors hover:border-navy-900 hover:bg-navy-50"
+              >
+                <span
+                  class="grid size-11 flex-none place-items-center rounded-full bg-navy-900 font-display text-sm font-bold tracking-wider text-brass-300"
+                  aria-hidden="true"
+                >
+                  {member.initials}
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold text-navy-950">{member.name}</span>
+                  <span class="block text-sm text-ink-soft">{member.phoneDisplay}</span>
+                </span>
+                <span class="flex items-center gap-1 text-navy-700" aria-hidden="true">
+                  <WhatsAppIcon size={18} />
+                  <ArrowUpRight
+                    size={16}
+                    class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
+                <span class="sr-only">(abre WhatsApp en una pestaña nueva)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+<!-- Botón flotante: solo en celular. Desde tableta, el acceso fijo es el botón del encabezado. -->
+<WhatsAppTrigger
+  class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 inline-flex size-14 items-center justify-center rounded-full bg-navy-900 text-white shadow-lift ring-1 ring-white/15 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-navy-700 sm:hidden"
+  aria-label="Contactar por WhatsApp"
+>
+  <WhatsAppIcon size={24} />
+</WhatsAppTrigger>
+
+<script>
+  const chooser = document.getElementById('wa-chooser');
+
+  if (chooser) {
+    const links = chooser.querySelectorAll<HTMLAnchorElement>('a[data-wa-number]');
+    const topicWrap = chooser.querySelector<HTMLElement>('[data-wa-topic-wrap]');
+    const topicLabel = chooser.querySelector<HTMLElement>('[data-wa-topic-label]');
+    const supportsPopover = 'popover' in HTMLElement.prototype;
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element | null)?.closest<HTMLElement>('[data-wa-trigger]');
+      if (!trigger) return;
+
+      const message = trigger.dataset.waMessage ?? '';
+      const topic = trigger.dataset.waTopic;
+
+      links.forEach((link) => {
+        link.href = `https://wa.me/${link.dataset.waNumber}?text=${encodeURIComponent(message)}`;
+      });
+
+      if (topicWrap && topicLabel) {
+        topicWrap.hidden = !topic;
+        topicLabel.textContent = topic ?? '';
+      }
+
+      // Navegadores sin popover: llevar a la sección de contacto.
+      if (!supportsPopover) {
+        event.preventDefault();
+        document.getElementById('contacto')?.scrollIntoView();
+      }
+    });
+
+    links.forEach((link) =>
+      link.addEventListener('click', () => {
+        if (supportsPopover) chooser.hidePopover();
+      }),
+    );
+  }
+</script>

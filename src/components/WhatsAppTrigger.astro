@@ -1,0 +1,48 @@
+---
+/**
+ * Botón general de WhatsApp.
+ *
+ * Según `whatsappConfig.routing` (src/data/site.ts):
+ * - 'chooser': abre el selector para elegir abogada, con el mensaje indicado.
+ * - 'direct': enlaza directamente con el contacto principal.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { primaryContact, whatsappConfig, whatsappUrl } from '../data/site';
+
+interface Props {
+  message?: string;
+  /** Texto visible en el selector para dar contexto ("Notarial", "CURP"…). */
+  topic?: string;
+  class?: string;
+  'aria-label'?: HTMLAttributes<'button'>['aria-label'];
+}
+
+const { message = whatsappConfig.defaultMessage, topic, class: className, ...rest } = Astro.props;
+const isChooser = whatsappConfig.routing === 'chooser';
+---
+
+{
+  isChooser ? (
+    <button
+      type="button"
+      class={className}
+      popovertarget="wa-chooser"
+      data-wa-trigger
+      data-wa-message={message}
+      data-wa-topic={topic}
+      {...rest}
+    >
+      <slot />
+    </button>
+  ) : (
+    <a
+      href={whatsappUrl(primaryContact.whatsapp, message)}
+      target="_blank"
+      rel="noopener noreferrer"
+      class={className}
+      {...rest}
+    >
+      <slot />
+    </a>
+  )
+}
